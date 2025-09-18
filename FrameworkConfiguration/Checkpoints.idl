@@ -1,0 +1,165 @@
+////////////////////////////////////////////////////////////////////////////////
+/// @file       Checkpoints.idl
+/// @copyright  Copyright (C) Danfoss - All Rights Reserved
+///             Unauthorized copying of this file, via any
+///             medium is strictly prohibited.
+///
+/// @brief      PLUS+1 C-Open Demo: Generic
+///
+/// By executing:
+/// RatatoskT3.exe "input=test.idl, diag=yes, idl=yes, c=yes, h=yes, silent=yes"
+/// interface_app.h , interface_app.c , diagdata_app.c files will be generated.
+/// Any number of config=xxxx may be defined.
+////////////////////////////////////////////////////////////////////////////////
+
+// General syntax is is: type name <properties>
+
+C_Open interface 006A
+<
+  DIAGTYPE="14"
+  DEFDIAGTYPE="!12"      // A bit odd syntax but: No typedef for 12 in diag data
+  DEFDIAGTYPE="!14"      // A bit odd syntax but: No typedef for 14 in diag data
+  ADDRESSSIZE="32"
+  ADDRESSABLESIZE="16"
+  DATATYPEMINSIZE="16"
+  ICON="Controller"
+  PROGRAMMINGENVIRONMENT="PlusC"
+  CFILE="./App/src/interface_app"
+  HFILE="./App/inc/interface_app"
+  DIAGFILE="./App/src/diagdata_app"
+  DiagTag="APP"
+>
+{
+// APPLICATION VARIABLES
+   U16  gwManualControlOfIO                      <NotIn="EXR" WriteLevel="9" Alias="ManualControlOfIOFlag">
+   U16  gwEEInitRetVals[2]                       <NotIn="C" Alias="EEInit_RetVals">
+   // need a variable for logging a count of output faults
+   U16  gwNumberOfOutputFaults                    <NotIn="C" Alias="OutputFaultsThisCycle">
+   U8   gwFrameworkVersionMajor                   <NotIn="C" Alias="FrameworkVersionMajor">
+   U8   gwFrameworkVersionMinor                   <NotIn="C" Alias="FrameworkVersionMinor">
+
+   
+   // need some variables to communicate overall cycle time for each task run (10 mS)
+   U32  gdwOverallCycleTime                      <NotIn="C" Alias="OverallCycleTime">
+   U32  gdwOverallCycleTimeAverage               <NotIn="C" Alias="OverallCycleTimeAvg">
+   U32  gdwOverallCycleTimeMax                   <NotIn="C" Alias="OverallCycleTimeMax">
+   U32  gdw10mSCycleTime                         <NotIn="C" Alias="TenmSCycleTime">
+   U32  gdw10mSCycleTimeAverage                  <NotIn="C" Alias="TenmSCycleTimeAvg">
+   U32  gdw10mSCycleTimeMax                      <NotIn="C" Alias="TenmSCycleTimeMax">
+   U32  gdw20mSCycleTime                         <NotIn="C" Alias="TwentymSCycleTime">
+   U32  gdw20mSCycleTimeAverage                  <NotIn="C" Alias="TwentySCycleTimeAvg">
+   U32  gdw20mSCycleTimeMax                      <NotIn="C" Alias="TwentymSCycleTimeMax">
+   U32  gdw40mSCycleTime                         <NotIn="C" Alias="FortymSCycleTime">
+   U32  gdw40mSCycleTimeAverage                  <NotIn="C" Alias="FortymSCycleTimeAvg">
+   U32  gdw40mSCycleTimeMax                      <NotIn="C" Alias="FortymSCycleTimeMax">
+   U32  gdw50mSCycleTime                         <NotIn="C" Alias="FiftymSCycleTime">
+   U32  gdw50mSCycleTimeAverage                  <NotIn="C" Alias="FiftymSCycleTimeAvg">
+   U32  gdw50mSCycleTimeMax                      <NotIn="C" Alias="FiftymSCycleTimeMax">
+   U32  gdw60mSCycleTime                         <NotIn="C" Alias="SixtymSCycleTime">
+   U32  gdw60mSCycleTimeAverage                  <NotIn="C" Alias="SixtymSCycleTimeAvg">
+   U32  gdw60mSCycleTimeMax                      <NotIn="C" Alias="SixtymSCycleTimeMax">
+   U32  gdw100mSCycleTime                        <NotIn="C" Alias="OneHundmSCycleTime">
+   U32  gdw100mSCycleTimeAverage                 <NotIn="C" Alias="OneHundmSCycleTimeAvg">
+   U32  gdw100mSCycleTimeMax                     <NotIn="C" Alias="OneHundmSCycleTimeMax">
+   U32  gdw200mSCycleTime                        <NotIn="C" Alias="TwoHundmSCycleTime">
+   U32  gdw200mSCycleTimeAverage                 <NotIn="C" Alias="TwoHundmSCycleTimeAvg">
+   U32  gdw200mSCycleTimeMax                     <NotIn="C" Alias="TwoHundmSCycleTimeMax">
+   U32  gdw250mSCycleTime                        <NotIn="C" Alias="TwoFiftymSCycleTime">
+   U32  gdw250mSCycleTimeAverage                 <NotIn="C" Alias="TwoFiftymSCycleTimeAvg">
+   U32  gdw250mSCycleTimeMax                     <NotIn="C" Alias="TwoFiftymSCycleTimeMax">
+   U32  gdw500mSCycleTime                        <NotIn="C" Alias="FiveHundmSCycleTime">
+   U32  gdw500mSCycleTimeAverage                 <NotIn="C" Alias="FiveHundmSCycleTimeAvg">
+   U32  gdw500mSCycleTimeMax                     <NotIn="C" Alias="FiveHundmSCycleTimeMax">
+   U32  gdw1000mSCycleTime                       <NotIn="C" Alias="OneThsndmSCycleTime">
+   U32  gdw1000mSCycleTimeAverage                <NotIn="C" Alias="OneThsndmSCycleTimeAvg">
+   U32  gdw1000mSCycleTimeMax                    <NotIn="C" Alias="OneThsndmSCycleTimeMax">
+   
+   // need some variables to view application framework faults
+   // gotta make sure the number of elements in the arrays below equals MAX_NUM_IO_DRIVER_AND_FRAMEWORK_FAULTS
+   // MAX_NUM_IO_DRIVER_AND_FRAMEWORK_FAULTS is defined in ApplicationFrameworkHealth.c
+   U8  FailFunxID[9]                            <Alias="FailedFunxIDs">
+   U8  FltCode[9]                               <Alias="FaultCodes">
+   U32 AdditionalInfo1[9]                       <Alias="AddlInfos">
+  
+
+// line of code below defines the name of the structure and the macro that will be used in the 
+// diagdata_app.c memory access table. FRAMEWORK_PARAMETERS_EE_ST is the name of the structure stored in EE.
+// FRAMEWORK_NV_DATA is the macro used in the memory access table.
+// the name of the structure will be used in the typedef that defines the structure in the 
+// interface_app.h file. Ratatosk will generate this file.
+// The macro, FRAMEWORK_NV_DATA, that is used in diagdata_app.c is defined in the NV_DataConfig.h file.
+// Diagdata_app.c is generated by Ratatosk. NV_DataConfig.h is hand typed by the developer
+// Note that you must have more than a simple boolean in the NV structure below. If you have only
+// a boolean, the controller will reset during EE initialization.
+FRAMEWORK_PARAMETERS_EE_ST FRAMEWORK_NV_DATA <Alias="EE" NotIn="C" NotIn="H">
+{
+   // define what you want stored in EE here
+   BOOL fXmitFrameworkHealthMsgs  <Dir="Out" Nonvolatile="TRUE" WriteLevel="9"> 
+   U8   byTestWord                 <Dir="Out" Nonvolatile="TRUE" WriteLevel="9"> 
+}
+
+
+// add additional EE structures for each function within Simulink
+// doing this will "limit the damage" if an area of EE gets corrupted somehow
+
+  // Structured variables example
+//  MACHINE_STRUCT
+//  MachineType1
+//  MachineType2
+//  MachineType3
+//  {
+//    #T  /**Machine ID number - comment to ".h" file*/
+//    U32 MachineID         <Dir="BI">
+//    #T  /**Machine name  - comment to ".h" file*/
+//    U8  MachineName [20]  <Dir="IN">
+
+//    PUMP_STRUCT Pump1
+//    {
+//      U32  PumpID
+//      U8   PumpName[20]
+//      BOOL Status
+//      S32  Temperature
+//      U32  Pressure
+//    }
+
+//    ENGINE_STRUCT Engine1
+//    {
+//      U32  EngineID
+//      U8   EngineName[20]
+//      BOOL Status
+//      U16  Speed
+//      S32  Temperature
+//      U32  Pressure
+//    }
+
+//    MACHINE_FAULTS Faults
+//    {
+//      U8  FaultCodes[100] <Alias="FaultC">
+//      U8  FaultIndex      <Hidden="TRUE">
+//    }
+//  }
+
+  // DIAG DATA HEAD AND TAIL
+  #INSERT <Into="DIAG:HEAD">
+  {#
+    #include "p1os.h"
+    #include "NVDataConfig.h"
+    #include "_diagdata_public.h"
+  #}
+
+  #INSERT <Into="H:HEAD">
+  {#
+    #include "p1os.h"
+  #}
+
+  #INSERT <Into="DIAG:TAIL">
+  {#
+    APPL_WRITE_RANGE_START
+    APPL_WRITE_RANGE_END
+    _RANGE_START(_ApplDiagReadRange)   \
+    _RANGE_VAR(_ApplDiagInfo)          \
+    _RANGE_VAR(TextArray)              \
+    _RANGE_VAR(AddressArray)           \
+    _RANGE_END(_ApplDiagReadRange)
+  #}
+}
